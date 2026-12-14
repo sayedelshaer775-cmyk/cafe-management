@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173d32">
+  <title>إدارة القهوة</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{--green:#173d32;--gold:#d6b46a;--bg:#f4f5f1;--card:#fff;--ink:#18231f;--muted:#68736e}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{background:var(--green);color:white;padding:22px 16px 18px;border-bottom:4px solid var(--gold)}
+    h1{font-size:24px;margin:0 0 5px}header p{margin:0;color:#e1e9e4;font-size:13px}
+    main{max-width:900px;margin:auto;padding:14px}
+    nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+    button,.btn{border:0;border-radius:12px;padding:11px 9px;font:inherit;background:#e5eae5;color:var(--green);font-weight:700;cursor:pointer}
+    nav button.active,.primary{background:var(--green);color:white}
+    .panel{display:none}.panel.active{display:block}
+    .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+    .card,.section{background:var(--card);border-radius:15px;padding:14px;box-shadow:0 2px 10px #10251a0d}
+    .metric small{color:var(--muted)}.metric strong{display:block;font-size:22px;margin-top:4px}
+    h2{font-size:18px;margin:4px 0 12px}
+    input,select{width:100%;padding:12px;border:1px solid #d7ded8;border-radius:10px;font:inherit;background:white;margin:5px 0 10px}
+    label{font-size:13px;color:var(--muted)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .product{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #edf0ed}
+    .product:last-child{border:0}.product b{display:block}.product small{color:var(--muted)}
+    .product button{padding:8px 12px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+    .muted{color:var(--muted);font-size:13px}.total{font-size:22px;font-weight:800;margin:12px 0}
+    .danger{background:#f8e6e3;color:#9b3027}.empty{padding:18px;text-align:center;color:var(--muted)}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+    @media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<header><h1>إدارة القهوة</h1><p>المبيعات والمصروفات والأصناف — يعمل دون إنترنت على هذا الجهاز</p></header>
+<main>
+  <nav>
+    <button class="active" data-tab="home">الرئيسية</button>
+    <button data-tab="sale">بيع</button>
+    <button data-tab="items">الأصناف</button>
+    <button data-tab="records">الحسابات</button>
+  </nav>
+  <section id="home" class="panel active">
+    <div class="cards">
+      <div class="card metric"><small>مبيعات اليوم</small><strong id="todaySales">٠ ج</strong></div>
+      <div class="card metric"><small>مصروفات اليوم</small><strong id="todayExpenses">٠ ج</strong></div>
+      <div class="card metric"><small>صافي اليوم</small><strong id="todayNet">٠ ج</strong></div>
+      <div class="card metric"><small>عدد الطلبات</small><strong id="todayOrders">٠</strong></div>
+    </div>
+    <div class="section"><h2>تسجيل مصروف سريع</h2>
+      <label>بيان المصروف</label><input id="expenseName" placeholder="مثال: شراء سكر">
+      <label>المبلغ بالجنيه</label><input id="expenseAmount" type="number" min="0" step="0.5" placeholder="0">
+      <button class="primary" id="addExpense">حفظ المصروف</button>
+    </div>
+  </section>
+  <section id="sale" class="panel">
+    <div class="section"><h2>إضافة طلب</h2>
+      <label>اختار الصنف</label><select id="saleItem"></select>
+      <div class="row"><div><label>الكمية</label><input id="saleQty" type="number" min="1" value="1"></div><div><label>سعر البيع (جنيه)</label><input id="salePrice" type="number" min="0" step="0.5"></div></div>
+      <button class="primary" id="addToOrder">إضافة للطلب</button>
+      <div id="orderLines"></div><div class="total">الإجمالي: <span id="orderTotal">٠</span> ج</div>
+      <button class="primary" id="saveOrder">حفظ الطلب والمبيعات</button>
+    </div>
+  </section>
+  <section id="items" class="panel">
+    <div class="section"><h2>إدارة الأصناف</h2>
+      <label>اسم الصنف</label><input id="newItemName" placeholder="اكتب اسم الصنف">
+      <div class="row"><div><label>سعر البيع بالجنيه</label><input id="newItemPrice" type="number" min="0" step="0.5" placeholder="0"></div>
+      <div><label>سعر الشراء (اختياري)</label><input id="newItemCost" type="number" min="0" step="0.5" placeholder="يُضاف لاحقاً"></div></div>
+      <button class="primary" id="saveItem">إضافة الصنف</button>
+      <p class="muted">تقدر تعدّل السعر أو تحذف الصنف من القائمة. الأسعار الحالية غير مُعبأة حتى لا نضع أرقاماً غير مؤكدة.</p>
+      <div id="itemsList"></div>
+    </div>
+  </section>
+  <section id="records" class="panel">
+    <div class="section"><h2>سجل الحسابات</h2><div id="recordsList"></div>
+      <div class="actions"><button id="exportData">تصدير نسخة احتياطية</button><button class="danger" id="clearData">مسح كل البيانات</button></div>
+      <p class="muted">البيانات محفوظة على نفس الموبايل والمتصفح. صدّر نسخة احتياطية بانتظام.</p>
+    </div>
+  </section>
+</main>
+<footer>نسخة تأسيسية — سيتم استكمال قائمة الأصناف والأسعار المعتمدة قبل الاستخدام الفعلي.</footer>
+<script>
+const starterNames = ["شاي","قهوة فرنساوي","نسكافيه","نسكافيه بالحليب","كابتشينو","سحلب","ينسون","نعناع","قرفة","حلبة","ليمون","اندومي صغير","اندومي كبير","جنزبيل بالينسون","قرفة بالجنزبيل"];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let items=load("cafe_items",starterNames.map((name,id)=>({id:id+1,name,price:0,cost:0})));
+let sales=load("cafe_sales",[]), expenses=load("cafe_expenses",[]), order=[];
+const save=()=>{localStorage.setItem("cafe_items",JSON.stringify(items));localStorage.setItem("cafe_sales",JSON.stringify(sales));localStorage.setItem("cafe_expenses",JSON.stringify(expenses));render()};
+const money=n=>Number(n||0).toLocaleString("ar-EG",{maximumFractionDigits:2});
+const today=()=>new Date().toLocaleDateString("en-CA");
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));render()});
+function render(){
+ const t=today(), ts=sales.filter(x=>x.date===t), es=expenses.filter(x=>x.date===t);
+ const sv=ts.reduce((a,x)=>a+x.total,0), ev=es.reduce((a,x)=>a+x.amount,0);
+ todaySales.textContent=money(sv)+" ج";todayExpenses.textContent=money(ev)+" ج";todayNet.textContent=money(sv-ev)+" ج";todayOrders.textContent=money(ts.length);
+ saleItem.innerHTML=items.map(x=>`<option value="${x.id}">${x.name} — ${money(x.price)} ج</option>`).join("");
+ const selected=items.find(x=>x.id==saleItem.value);if(selected && !salePrice.value)salePrice.value=selected.price;
+ itemsList.innerHTML=items.map(x=>`<div class="product"><div><b>${x.name}</b><small>بيع: ${money(x.price)} ج</small></div><div class="actions"><button data-edit="${x.id}">تعديل</button><button class="danger" data-del="${x.id}">حذف</button></div></div>`).join("")||'<div class="empty">لا توجد أصناف</div>';
+ recordsList.innerHTML=[...sales.slice().reverse().map(x=>`<div class="product"><div><b>طلب بيع</b><small>${x.date} — ${x.lines.map(y=>y.name+" × "+y.qty).join("، ")}</small></div><b>${money(x.total)} ج</b></div>`),...expenses.slice().reverse().map(x=>`<div class="product"><div><b>مصروف: ${x.name}</b><small>${x.date}</small></div><b>${money(x.amount)} ج</b></div>`)].join("")||'<div class="empty">لا توجد حركات مسجلة بعد</div>';
+ drawOrder();
+}
+function drawOrder(){orderLines.innerHTML=order.map((x,i)=>`<div class="product"><div>${x.name} × ${x.qty}</div><b>${money(x.qty*x.price)} ج</b><button class="danger" data-remove="${i}">إزالة</button></div>`).join("");orderTotal.textContent=money(order.reduce((a,x)=>a+x.qty*x.price,0))}
+saleItem.onchange=()=>{const x=items.find(i=>i.id==saleItem.value);salePrice.value=x?.price??0};
+addToOrder.onclick=()=>{const x=items.find(i=>i.id==saleItem.value),qty=Number(saleQty.value),price=Number(salePrice.value);if(!x||qty<1||price<0)return;order.push({id:x.id,name:x.name,qty,price});drawOrder()};
+orderLines.onclick=e=>{if(e.target.dataset.remove!==undefined){order.splice(Number(e.target.dataset.remove),1);drawOrder()}};
+saveOrder.onclick=()=>{if(!order.length)return alert("أضف صنفاً للطلب أولاً");sales.push({date:today(),lines:order,total:order.reduce((a,x)=>a+x.qty*x.price,0)});order=[];save();alert("تم حفظ الطلب")};
+saveItem.onclick=()=>{const name=newItemName.value.trim(),price=Number(newItemPrice.value);if(!name)return alert("اكتب اسم الصنف");items.push({id:Date.now(),name,price,cost:Number(newItemCost.value)||0});newItemName.value=newItemPrice.value=newItemCost.value="";save()};
+itemsList.onclick=e=>{if(e.target.dataset.del){items=items.filter(x=>x.id!=e.target.dataset.del);save()}if(e.target.dataset.edit){const x=items.find(i=>i.id==e.target.dataset.edit),p=prompt("اكتب سعر البيع الجديد",x.price);if(p!==null){x.price=Number(p)||0;save()}}};
+addExpense.onclick=()=>{const name=expenseName.value.trim(),amount=Number(expenseAmount.value);if(!name||amount<=0)return alert("اكتب البيان والمبلغ");expenses.push({date:today(),name,amount});expenseName.value=expenseAmount.value="";save()};
+exportData.onclick=()=>{const blob=new Blob([JSON.stringify({items,sales,expenses},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="نسخة-احتياطية-القهوة.json";a.click();URL.revokeObjectURL(a.href)};
+clearData.onclick=()=>{if(confirm("متأكد من مسح كل الأصناف والمبيعات والمصروفات؟")){items=[];sales=[];expenses=[];order=[];save()}};
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+</script>
+</body></html>
